@@ -1,0 +1,248 @@
+:root {
+    --board-bg: #dca35f;
+    --line-color: #333;
+    --shadow: 0 4px 10px rgba(0,0,0,0.15);
+    --bg-color: #f0f2f5;
+    --text-main: #2c3e50;
+    --text-muted: #7f8c8d;
+}
+
+body {
+    margin: 0;
+    padding: 2vh 10px;
+    font-family: 'Helvetica Neue', Helvetica, Arial, "Microsoft JhengHei", sans-serif;
+    background-color: var(--bg-color);
+    display: flex;
+    justify-content: center;
+    color: var(--text-main);
+    min-height: 100vh;
+    box-sizing: border-box;
+}
+
+.container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 600px;
+}
+
+h1 {
+    margin: 10px 0;
+    font-size: 2.2rem;
+    color: var(--text-main);
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+}
+
+.description {
+    margin: 0 0 20px 0;
+    color: var(--text-muted);
+    text-align: center;
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+.status-panel {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    margin-bottom: 20px;
+    padding: 15px 25px;
+    background-color: white;
+    box-shadow: var(--shadow);
+    border-radius: 10px;
+    box-sizing: border-box;
+}
+
+#status-text {
+    font-size: 1.2rem;
+    font-weight: bold;
+    margin: 0;
+}
+
+.black-turn {
+    color: #222;
+    padding: 2px 8px;
+    background: #e0e0e0;
+    border-radius: 4px;
+}
+
+.white-turn {
+    color: #555;
+    padding: 2px 8px;
+    background: #fff;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+.win-text {
+    color: #e74c3c;
+    animation: pop 0.3s ease-out;
+}
+
+.draw-text {
+    color: #f39c12;
+}
+
+@keyframes pop {
+    0% { transform: scale(0.9); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+#restart-btn {
+    padding: 10px 20px;
+    font-size: 1rem;
+    font-weight: bold;
+    background-color: #2ecc71;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 2px 5px rgba(46, 204, 113, 0.4);
+}
+
+#restart-btn:hover {
+    background-color: #27ae60;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(46, 204, 113, 0.5);
+}
+
+#restart-btn:active {
+    transform: translateY(1px);
+    box-shadow: 0 1px 2px rgba(46, 204, 113, 0.4);
+}
+
+.board-wrapper {
+    background-color: white;
+    padding: 15px;
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.board {
+    display: grid;
+    grid-template-columns: repeat(15, 34px);
+    grid-template-rows: repeat(15, 34px);
+    background-color: var(--board-bg);
+    padding: 15px;
+    border-radius: 4px;
+    border: 2px solid #8c6a40;
+    box-shadow: inset 0 0 10px rgba(0,0,0,0.1);
+    width: max-content;
+    margin: 0 auto;
+}
+
+.cell {
+    width: 34px;
+    height: 34px;
+    position: relative;
+    cursor: pointer;
+}
+
+/* 網格線 */
+.cell::before, .cell::after {
+    content: '';
+    position: absolute;
+    background-color: var(--line-color);
+    z-index: 1;
+}
+
+.cell::before {
+    top: 50%;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    transform: translateY(-50%);
+}
+
+.cell::after {
+    top: 0;
+    left: 50%;
+    width: 1px;
+    height: 100%;
+    transform: translateX(-50%);
+}
+
+/* 邊緣修正 */
+.cell[data-row="0"]::after { top: 50%; height: 50%; }
+.cell[data-row="14"]::after { height: 50%; }
+.cell[data-col="0"]::before { left: 50%; width: 50%; }
+.cell[data-col="14"]::before { width: 50%; }
+
+/* 天元與星位 */
+.star-point {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 6px;
+    height: 6px;
+    background-color: var(--line-color);
+    border-radius: 50%;
+    z-index: 1;
+}
+
+.piece {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    z-index: 2;
+    box-shadow: 2px 2px 5px rgba(0,0,0,0.4);
+    animation: drop 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    /* initial state for animation */
+    transform: translate(-50%, -50%) scale(0);
+}
+
+@keyframes drop {
+    0% { transform: translate(-50%, -50%) scale(0); }
+    100% { transform: translate(-50%, -50%) scale(1); }
+}
+
+.piece.black {
+    background: radial-gradient(circle at 35% 35%, #555, #000);
+}
+
+.piece.white {
+    background: radial-gradient(circle at 35% 35%, #fff, #d4d4d4);
+}
+
+/* Hover 提示 */
+.cell:not(.has-piece):hover {
+    background-color: rgba(255, 255, 255, 0.4);
+    border-radius: 4px;
+}
+
+@media (max-width: 600px) {
+    .board {
+        grid-template-columns: repeat(15, 22px);
+        grid-template-rows: repeat(15, 22px);
+        padding: 10px;
+    }
+    .cell {
+        width: 22px;
+        height: 22px;
+    }
+    .piece {
+        width: 18px;
+        height: 18px;
+    }
+    .star-point {
+        width: 4px;
+        height: 4px;
+    }
+    .status-panel {
+        padding: 10px 15px;
+        flex-direction: column;
+        gap: 15px;
+    }
+    h1 {
+        font-size: 1.8rem;
+    }
+}
